@@ -4601,3 +4601,44 @@ func TestRenderYamlEnvVar(t *testing.T) {
 		})
 	}
 }
+
+func TestSubHelmfileValuesWithParentValues(t *testing.T) {
+	files := map[string]string{
+		"/path/to/helmfile.yaml": `
+environments:
+  default:
+    values:
+      - foo: "bar"
+
+helmfiles:
+  - path: sub-helmfile.yaml
+    values:
+      - sub-values.yaml.gotmpl
+`,
+		"/path/to/sub-helmfile.yaml": `
+releases:
+  - name: test
+    chart: test/chart
+`,
+		"/path/to/sub-values.yaml.gotmpl": `
+parentFoo: {{ .Values.foo }}
+`,
+	}
+
+	fs := testhelper.NewTestFs(files)
+	app := &App{
+		OverrideHelmBinary:              DefaultHelmBinary,
+		fs:                               fs.ToFileSystem(),
+		Env:                              "default",
+		Logger:                           newAppTestLogger(),
+		DisableKubeVersionAutoDetection: true,
+	}
+	app.remote = remote.NewRemote(app.Logger, fs.Cwd, app.fs)
+
+	expectNoCallsToHelm(app)
+
+	_, err := app.loadDesiredStateFromYaml("/path/to/helmfile.yaml")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}

@@ -949,6 +949,7 @@ func (a *App) processNestedHelmfiles(st *state.HelmState, absd, file string, def
 		optsForNestedState := LoadOpts{
 			CalleePath:        filepath.Join(absd, file),
 			Environment:       m.Environment,
+			ParentEnvironment: &st.Env,
 			Reverse:           defOpts.Reverse,
 			RetainValuesFiles: defOpts.RetainValuesFiles,
 		}
@@ -1036,6 +1037,7 @@ func (a *App) visitStatesWithContext(fileOrDir string, defOpts LoadOpts, converg
 						optsForNestedState := LoadOpts{
 							CalleePath:        filepath.Join(d, f),
 							Environment:       m.Environment,
+							ParentEnvironment: &st.Env,
 							Reverse:           defOpts.Reverse,
 							RetainValuesFiles: defOpts.RetainValuesFiles,
 						}

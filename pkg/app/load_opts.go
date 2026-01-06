@@ -1,6 +1,7 @@
 package app
 
 import (
+	"github.com/helmfile/helmfile/pkg/environment"
 	"github.com/helmfile/helmfile/pkg/state"
 	"github.com/helmfile/helmfile/pkg/yaml"
 )
@@ -8,6 +9,9 @@ import (
 type LoadOpts struct {
 	Selectors   []string
 	Environment state.SubhelmfileEnvironmentSpec
+
+	// ParentEnvironment is the merged environment from the parent helmfile, used as template context for sub-helmfile values
+	ParentEnvironment *environment.Environment
 
 	RetainValuesFiles bool
 
@@ -28,6 +32,11 @@ func (o LoadOpts) DeepCopy() LoadOpts {
 	new := LoadOpts{}
 	if err := yaml.Unmarshal(bytes, &new); err != nil {
 		panic(err)
+	}
+
+	if o.ParentEnvironment != nil {
+		envCopy := o.ParentEnvironment.DeepCopy()
+		new.ParentEnvironment = &envCopy
 	}
 
 	return new
